@@ -7,8 +7,15 @@ public class Tile : MonoBehaviour
     public Tile up, down, left, right, nextPath;
     int distance;
 
-    public void Init(bool isOffset)
+
+    // NEW: Grid coordinates
+    public int GridX { get; private set; }
+    public int GridY { get; private set; }
+
+    public void Init(bool isOffset, int x, int y)
     {
+        GridX = x;
+        GridY = y;
         _renderer.color = isOffset ? _offsetColor : _baseColor;
     }
 
