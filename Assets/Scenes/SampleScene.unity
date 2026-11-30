@@ -199,6 +199,7 @@ MonoBehaviour:
   _tilePrefab: {fileID: 3950256009542393597, guid: beb8c2c862bf64a42a3ad72ba7ce42d1, type: 3}
   _cam: {fileID: 519420032}
   wallManager: {fileID: 498377980}
+  _enemyPrefab: {fileID: 8405999222208239976, guid: 214c83af7cee3af4a82f1350d3d23ed5, type: 3}
   tiles: []
 --- !u!4 &499062941
 Transform:
@@ -518,8 +519,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BaseEnemy
   moveSpeed: 1
+  grid: {fileID: 0}
   enemyHealth: 100
   _enemyArmor: 50
+  tileFrom: {fileID: 0}
+  tileTo: {fileID: 0}
+  positionFrom: {x: 0, y: 0}
+  positionTo: {x: 0, y: 0}
+  progress: 0
+  progressFactor: 0
 --- !u!4 &1114980641
 Transform:
   m_ObjectHideFlags: 0

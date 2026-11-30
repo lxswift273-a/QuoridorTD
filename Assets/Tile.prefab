@@ -104,6 +104,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: edc06271645699a4097a5644cefc2932, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Tile
-  _baseColor: {r: 0.46099326, g: 0.8962264, b: 0.2494215, a: 1}
-  _offsetColor: {r: 0.42087713, g: 0.6886792, b: 0.13968495, a: 1}
+  _baseColor: {r: 0.46099326, g: 0.8962264, b: 0.2494215, a: 0.21960784}
+  _offsetColor: {r: 0.23137257, g: 0.45490196, b: 0.23137257, a: 0.29803923}
   _renderer: {fileID: 3780146721947714491}
+  up: {fileID: 0}
+  down: {fileID: 0}
+  left: {fileID: 0}
+  right: {fileID: 0}
+  nextPath: {fileID: 0}

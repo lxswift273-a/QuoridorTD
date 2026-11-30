@@ -65,4 +65,5 @@ public class Tile : MonoBehaviour
     public Tile GrowPathDown() => GrowNextPathPublic(down);
     public Tile GrowPathLeft() => GrowNextPathPublic(left);
     public Tile GrowPathRight() => GrowNextPathPublic(right);
+
 }

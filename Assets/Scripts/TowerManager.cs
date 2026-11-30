@@ -5,15 +5,12 @@ using System.Collections.Generic;
 public class TowerManager : MonoBehaviour
 {
     [SerializeField] private GridCreator grid;
-    [SerializeField] private GameObject towerPrefab;
+    [SerializeField] private Tower towerPrefab;
 
-    private HashSet<Vector2Int> occupiedCorners =
-        new HashSet<Vector2Int>();
+    private HashSet<Vector2Int> occupiedCorners = new HashSet<Vector2Int>();
 
-    private List<GameObject> placedTowers =
-        new List<GameObject>();
+    private List<Tower> placedTowers = new List<Tower>();
 
-    // NEW: Validate corner coordinates
     public bool CanPlaceTower(Vector2Int corner)
     {
         if (corner.x < 0 || corner.x > grid.Width ||
@@ -23,7 +20,6 @@ public class TowerManager : MonoBehaviour
         return !occupiedCorners.Contains(corner);
     }
 
-    // NEW: Place tower at grid intersection
     public bool PlaceTower(Vector2Int corner)
     {
         if (!CanPlaceTower(corner))
@@ -35,7 +31,7 @@ public class TowerManager : MonoBehaviour
             0
         );
 
-        GameObject tower = Instantiate(
+        Tower tower = Instantiate(
             towerPrefab,
             position,
             Quaternion.identity
@@ -46,9 +42,7 @@ public class TowerManager : MonoBehaviour
 
         return true;
     }
-
-    // NEW: Remove tower
-    public void RemoveTower(Vector2Int corner, GameObject tower)
+    public void RemoveTower(Vector2Int corner, Tower tower)
     {
         if (!occupiedCorners.Remove(corner))
             return;

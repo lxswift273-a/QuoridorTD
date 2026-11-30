@@ -1,5 +1,6 @@
 using UnityEngine;
 using System.Collections.Generic;
+using UnityEngine.InputSystem;
 
 public class GridCreator : MonoBehaviour
 {
@@ -8,8 +9,12 @@ public class GridCreator : MonoBehaviour
     [SerializeField] private Transform _cam;
     [SerializeField] private WallManager wallManager;
 
+    [SerializeField] private BaseEnemy _enemyPrefab;
 
+    public List<Tile> tileWayPoints = new List<Tile>();
 
+    public bool startSpawn = false;
+    BaseEnemy testEnemy;
     Queue<Tile> searchFrontier = new Queue<Tile>();
     public Tile[] tiles;
     public int Width => _width;
@@ -25,7 +30,7 @@ public class GridCreator : MonoBehaviour
         {
             for (int y=0; y<_height; y++, i++)
             {
-                var spawnedTile = tiles[i] = Instantiate(_tilePrefab, new Vector3(x, y), Quaternion.identity);
+                var spawnedTile = tiles[i] = Instantiate(_tilePrefab, new Vector2(x, y), Quaternion.identity);
                 spawnedTile.name = $"Tile {x} {y}";
 
                 var isOffset = (x % 2 == 0 && y % 2 != 0) || (x % 2 != 0 && y % 2 == 0);
@@ -42,21 +47,19 @@ public class GridCreator : MonoBehaviour
             }
         }
         FindPaths();
-
+        GetEnemyGridPath();
         _cam.transform.position = new Vector3((float)_width / 2 - 0.5f, (float)_height / 2 - 0.5f, -10);
+
     }
 
-    // NEW: Retrieve tile by coordinates
     public Tile GetTile(int x, int y)
     {
         if (x < 0 || x >= _width ||
             y < 0 || y >= _height)
             return null;
-
         return tiles[x * _height + y];
     }
 
-    // NEW: Upper-left and lower-right endpoints
     public Tile StartTile => GetTile(0, _height - 1);
     public Tile EndTile => GetTile(_width - 1, 0);
 
@@ -83,13 +86,9 @@ public class GridCreator : MonoBehaviour
             CheckPath(current, current.left);
         }
     }
-
-    // NEW: Check individual movement connection
     void CheckPath(Tile current, Tile neighbor)
     {
-        if (neighbor == null ||
-            neighbor.HasPath ||
-            wallManager.IsBlocked(current, neighbor))
+        if (neighbor == null || neighbor.HasPath || wallManager.IsBlocked(current, neighbor))
             return;
 
         Tile next = current.GrowNextPathPublic(neighbor);
@@ -97,8 +96,6 @@ public class GridCreator : MonoBehaviour
         if (next != null)
             searchFrontier.Enqueue(next);
     }
-
-    // NEW: Verify destination is reachable
     public bool HasValidPath()
     {
         Tile start = StartTile;
@@ -108,7 +105,7 @@ public class GridCreator : MonoBehaviour
             return false;
 
         Queue<Tile> queue = new Queue<Tile>();
-        HashSet<Tile> visited = new HashSet<Tile>();
+        HashSet<Tile> visited = new HashSet<Tile>(); // Hash Set was recommdended to use due to quick query/lookup without "searching" through array
 
         queue.Enqueue(start);
         visited.Add(start);
@@ -129,19 +126,91 @@ public class GridCreator : MonoBehaviour
         return false;
     }
 
-    // NEW: BFS validation helper
-    void CheckNeighbor(
-        Tile current,
-        Tile neighbor,
-        Queue<Tile> queue,
-        HashSet<Tile> visited)
+    public List<Tile> GetEnemyGridPath()
     {
-        if (neighbor == null ||
-            visited.Contains(neighbor) ||
-            wallManager.IsBlocked(current, neighbor))
+        Tile start = StartTile;
+        Tile destination = EndTile;
+
+        if (start == null || destination == null)
+            return null;
+
+        Queue<Tile> queue = new Queue<Tile>();
+        HashSet<Tile> visited = new HashSet<Tile>(); // Hash Set was recommdended to use due to quick query/lookup without "searching" through array
+        List<Tile> pathList = new List<Tile>();
+
+        var parentTile = new Dictionary<Tile, Tile>();
+
+        parentTile[start] = start;
+
+        queue.Enqueue(start);
+        visited.Add(start);
+
+        while (queue.Count > 0)
+        {
+            Tile current = queue.Dequeue();
+
+            if (current == destination)
+                return BuildPathFromDictionary(parentTile, start, destination);
+
+            CheckNeighbor(current, current.up, queue, visited, parentTile);
+            CheckNeighbor(current, current.down, queue, visited, parentTile);
+            CheckNeighbor(current, current.left, queue, visited, parentTile);
+            CheckNeighbor(current, current.right, queue, visited, parentTile);
+        }
+
+        return null;
+    }
+    void CheckNeighbor( Tile current, Tile neighbor, Queue<Tile> queue, HashSet<Tile> visited, Dictionary<Tile,Tile> parent)
+    {
+        if (neighbor == null || visited.Contains(neighbor) || wallManager.IsBlocked(current, neighbor))
+            return;
+        if (!parent.ContainsKey(neighbor))
+        {
+            parent[neighbor] = current;
+        }
+        visited.Add(neighbor);
+        queue.Enqueue(neighbor);
+    }
+
+    private List<Tile> BuildPathFromDictionary(Dictionary<Tile,Tile> parentTiles, Tile startTile, Tile endTile)
+    {
+
+        var tilePath = new List<Tile>();
+        Tile current = endTile;
+        while (current != startTile)
+        {
+            tilePath.Add(current);
+            current = parentTiles[current];
+        }
+
+        tilePath.Add(startTile);
+        tilePath.Reverse();
+
+        Debug.Log(tilePath + "Is the tile path");
+
+        foreach (var tileHop in tilePath)
+        {
+            Debug.Log(tileHop.transform.localPosition);
+        }
+        return tilePath;
+    }
+
+    void CheckNeighbor(Tile current, Tile neighbor, Queue<Tile> queue, HashSet<Tile> visited)
+    {
+        if (neighbor == null || visited.Contains(neighbor) || wallManager.IsBlocked(current, neighbor))
             return;
 
         visited.Add(neighbor);
         queue.Enqueue(neighbor);
+    }
+
+    private void Update()
+    {
+        if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame)
+        {
+            testEnemy = Instantiate(_enemyPrefab, EndTile.transform.position, Quaternion.identity);
+            testEnemy.SpawnOn(GetEnemyGridPath());
+            startSpawn = true;
+        }
     }
 }
